@@ -13,7 +13,7 @@ using namespace std;
 // Everything the command line can change about a run. The defaults here are
 // the spec's defaults, so an option that is never given just keeps its value.
 struct Options {
-    string input_file;
+    string mode;
 };  // Options{}
 
 
@@ -23,8 +23,8 @@ struct Options {
 void printHelp(const char *command) {
     cout << "Usage: " << command << " [options] < inputfile\n";
     cout << "Options:\n";
-    cout << "  -h, --help                     Print this message and exit\n";
-    cout << "  -f, --file                     Includes the name of the input file\n";
+    cout << "  -h, --help                           Print this message and exit\n";
+    cout << "  -m, --mode {MST|FASTTSP|OPTTSP}      Mode to run (MST, FASTTSP, or OPTTSP)\\n\n";
 }  // printHelp()
 
 // Member functions if needed
@@ -39,23 +39,21 @@ void getOptions(int argc, char **argv, Options &options) {
     int index = 0;
 
     // NOLINTBEGIN: getopt predates C++ style, this usage is from `man getopt`
-    // TODO
     option longOptions[] = {
-        {"help",           no_argument, nullptr, 'h'},
-        {"file",           required_argument, nullptr, 'f'},
-        {nullptr,      0,               nullptr, '\0'},
+        {"help",        no_argument,            nullptr,      'h'},
+        {"mode",        required_argument,      nullptr,      'm'},
+        {nullptr,       0,                      nullptr,      '\0'},
     };  // longOptions[]
     // NOLINTEND
 
-    // TODO
-    while ((choice = getopt_long(argc, argv, "hf:", static_cast<option *>(longOptions), &index)) != -1) {
+    while ((choice = getopt_long(argc, argv, "hm:", static_cast<option *>(longOptions), &index)) != -1) {
         switch (choice) {
         case 'h':
             printHelp(*argv);
             exit(0);
 
-        case 'f':
-            options.input_file = optarg;
+        case 'm':
+            options.mode = optarg;
             break;
 
         default:
@@ -63,6 +61,18 @@ void getOptions(int argc, char **argv, Options &options) {
             exit(1);
 
         }
+    }
+
+    // Check if mode requirement is missing
+    if (options.mode.empty()) { 
+      cerr << "Error: Missing required argument --mode / -m\\n"; 
+      exit(1); 
+    } 
+
+    // Check if mode argument is valid
+    if (options.mode != "MST" && options.mode != "FASTTSP" && options.mode != "OPTTSP") {
+      cerr << "Error: Invalid mode specified\\n";
+      exit(1);
     }
 }  // getOptions()
 
