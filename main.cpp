@@ -7,6 +7,7 @@
 #include <fstream>
 
 #include <getopt.h>
+#include "Graph.hpp"
 
 using namespace std;
 
@@ -81,6 +82,11 @@ int main(int argc, char *argv[]){
 
   Options options;
   getOptions(argc, argv, options);
+
+  Graph g;
+  if(options.mode == "MST") g.mst();
+  else if(options.mode == "FASTTSP") g.fasttsp();
+  else if(options.mode == "OPTTSP") g.opttsp();
 
   return 0;
 } // main()
