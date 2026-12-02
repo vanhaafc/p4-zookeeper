@@ -57,6 +57,22 @@ class Graph {
       return true;
     }
 
+    // helper function for part B
+    size_t find_min_index(vector<bool> visited, size_t c, double &sum){
+      // For all false vertices, select vertex with the smallest distance
+      double min_dist = numeric_limits<double>::infinity();
+      size_t index = 0;
+      for (size_t j = 0; j < vertices.size(); j++) {
+        double d = distance(vertices[c], vertices[j]);
+        if (visited[j] == false &&  d < min_dist) {
+          min_dist = d;
+          index = j;
+        }
+      }
+      sum += min_dist;
+      return index;
+    }
+
   public:
     Graph(){
       int num_vertices;
@@ -137,10 +153,48 @@ class Graph {
       }
     }
 
+    // TSP problem: find Hamilton cycle with the least weight
+    // Hamilton cycle: cycle where every node is visited exactly once
+   
     // TODO: Part B
-    void fasttsp();
+    // TSP solution that is fast, but not always the optimal solution
+    // Research TSP Heuristics (O(V^2))
+    // All are greedy (don't be afraid to use more than 1)
+    // Examples: Greedy nearest neighbor followed by 2-opt (in P4 canvas folder) (must be O(V^2))
+    // Path should be a vector of indices
+    // If doing an insertion heuristic, start with path being 0,0
+    void fasttsp(){
+      // Using Greedy Nearest Neighbor with 2-Opt
+      // Nearest neighbor builds a rough tour quickly, 
+      // then 2-opt repeatedly fixes places where the tour crosses itself.
+
+      // Nearest neighbor
+      vector<size_t> tour;
+      vector<bool> visited(vertices.size(), false);
+      visited[0] = true;
+      size_t curr = 0;
+      double sum = 0;
+      for(size_t i = 1; i < vertices.size(); i++){
+        size_t best_index = find_min_index(visited, curr, sum);
+        visited[best_index] = true;
+        tour.push_back(best_index);
+        curr = best_index;
+      }
+
+      // TODO: 2-Opt
+
+      // Output
+      cout << sum << "\n";
+      for(size_t i = 0; i < tour.size(); i++){
+        cout << tour[i] << " ";
+      }
+
+    }
 
     // TODO: Part C
+    // TSP solution that is guaranteed to be optimal, even it it takes more time
+    // Use both part A and B in this part
+    // O(V!)
     void opttsp();
 };
 

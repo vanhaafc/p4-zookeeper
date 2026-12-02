@@ -80,6 +80,9 @@ void getOptions(int argc, char **argv, Options &options) {
 int main(int argc, char *argv[]){
   ios_base::sync_with_stdio(false);
 
+  cout << std::setprecision(2);
+  cout << std::fixed;
+
   Options options;
   getOptions(argc, argv, options);
 
