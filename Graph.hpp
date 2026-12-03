@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 #include <iomanip>
+#include <iterator>
 
 using namespace std;
 
@@ -58,26 +59,27 @@ class Graph {
     }
 
     // helper function for part B
-    size_t find_min_index(vector<bool> visited, size_t c, double &sum){
+    size_t find_min_index(vector<bool> &visited, size_t c, double &sum){
       // For all false vertices, select vertex with the smallest distance
       double min_dist = numeric_limits<double>::infinity();
       size_t index = 0;
       for (size_t j = 0; j < vertices.size(); j++) {
+        if(visited[j]) continue;
         double d = distance(vertices[c], vertices[j]);
-        if (visited[j] == false &&  d < min_dist) {
+        if (d < min_dist) {
           min_dist = d;
           index = j;
         }
       }
-      sum += min_dist;
+      sum += sqrt(min_dist);
       return index;
     }
 
   public:
     Graph(){
-      int num_vertices;
+      size_t num_vertices;
       if(!(cin >> num_vertices)) return;
-      vertices.reserve(static_cast<size_t>(num_vertices));
+      vertices.reserve(num_vertices);
 
       Vertex v;
       while(cin >> v.x >> v.y){
@@ -167,11 +169,14 @@ class Graph {
       // Using Greedy Nearest Neighbor with 2-Opt
       // Nearest neighbor builds a rough tour quickly, 
       // then 2-opt repeatedly fixes places where the tour crosses itself.
+      if (vertices.empty()) return;
 
       // Nearest neighbor
       vector<size_t> tour;
       vector<bool> visited(vertices.size(), false);
       visited[0] = true;
+      tour.push_back(0);
+
       size_t curr = 0;
       double sum = 0;
       for(size_t i = 1; i < vertices.size(); i++){
@@ -181,14 +186,42 @@ class Graph {
         curr = best_index;
       }
 
+      sum += sqrt(distance(vertices[tour[tour.size() - 1]], vertices[tour[0]]));
+
       // TODO: 2-Opt
+      // Algorithm needs to consider all possible non-overlapping, adjacent pairs of vertices
+      // Considers existing sum (AB + CD) and compare to alternate (AC + BD)
+      // If an improvement is found, switch the edge
+      for(size_t i = 0; i < tour.size() - 1; i++){
+        for(size_t j = i + 2; j < tour.size(); j++){
+
+          size_t j_index = j + 1;
+          if(j + 1 == tour.size()) j_index = 0;
+
+          if(i == j_index) continue;
+
+          double curr_sum = sqrt(distance(vertices[tour[i]], vertices[tour[i + 1]]) )
+            + sqrt(distance(vertices[tour[j]], vertices[tour[j_index]]));
+          double alt_sum = sqrt(distance(vertices[tour[i]], vertices[tour[j]])) 
+            + sqrt(distance(vertices[tour[i + 1]], vertices[tour[j_index]]));
+
+          // If better, reverse and update sum
+          if(alt_sum < curr_sum){
+            sum = sum - curr_sum + alt_sum;
+
+            auto start = tour.begin() + static_cast<ptrdiff_t>(i + 1);
+            auto end   = tour.begin() + static_cast<ptrdiff_t>(j + 1);
+            reverse(start, end);
+          }
+        }
+      }
 
       // Output
       cout << sum << "\n";
-      for(size_t i = 0; i < tour.size(); i++){
+      for(size_t i = 0; i < tour.size() - 1; i++){
         cout << tour[i] << " ";
       }
-
+      cout << tour[tour.size() - 1] << "\n";
     }
 
     // TODO: Part C
