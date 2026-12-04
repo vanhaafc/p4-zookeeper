@@ -88,7 +88,7 @@ int main(int argc, char *argv[]){
 
   Graph g;
   if(options.mode == "MST") g.mst();
-  else if(options.mode == "FASTTSP") g.fasttsp();
+  else if(options.mode == "FASTTSP") g.fasttsp(false);
   else if(options.mode == "OPTTSP") g.opttsp();
 
   return 0;
